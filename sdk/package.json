@@ -1,0 +1,10 @@
+{
+  "name": "traceflow-sdk",
+  "version": "1.0.0",
+  "description": "Lightweight Express middleware for TraceFlow API observability",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"No tests specified\" && exit 0"
+  }
+}
+
