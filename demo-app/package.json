@@ -1,0 +1,14 @@
+{
+  "name": "traceflow-demo-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dummy Express client app for testing TraceFlow SDK",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
+

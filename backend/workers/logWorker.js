@@ -2,11 +2,14 @@ import 'dotenv/config';
 import { Worker } from 'bullmq';
 import crypto from 'crypto';
 import { connectDB } from '../config/db.js';
-import { redisConnection } from '../config/redis.js';
+import { redisConnection, createRedisClient } from '../config/redis.js';
 import { ApiLog } from '../models/ApiLog.js';
 import { Incident } from '../models/Incident.js';
 
 connectDB();
+
+const redisPublisher = createRedisClient();
+const EVENTS_CHANNEL = 'traceflow:events';
 
 const generateErrorHash = (projectId, method, endpoint, errorMessage) => {
   return crypto
@@ -30,7 +33,7 @@ export const logWorker = new Worker(
       timestamp,
     } = job.data;
 
-    await ApiLog.create({
+    const savedLog = await ApiLog.create({
       projectId,
       method,
       endpoint,
@@ -43,11 +46,20 @@ export const logWorker = new Worker(
 
     console.log(`[Worker] Saved log: ${method} ${endpoint} (${statusCode}) - ${responseTimeMs}ms`);
 
+    await redisPublisher.publish(
+      EVENTS_CHANNEL,
+      JSON.stringify({
+        type: 'new_log',
+        projectId: String(projectId),
+        data: savedLog,
+      })
+    );
+
     if (statusCode >= 500) {
       const msg = errorMessage || `HTTP ${statusCode} Internal Server Error`;
       const errorHash = generateErrorHash(projectId, method, endpoint, msg);
 
-      await Incident.findOneAndUpdate(
+      const incident = await Incident.findOneAndUpdate(
         { projectId, errorHash },
         {
           $setOnInsert: {
@@ -65,6 +77,15 @@ export const logWorker = new Worker(
         },
         { upsert: true, new: true }
       );
+
+      await redisPublisher.publish(
+        EVENTS_CHANNEL,
+        JSON.stringify({
+          type: 'incident_update',
+          projectId: String(projectId),
+          data: incident,
+        })
+      );
     }
   },
   { connection: redisConnection }
@@ -73,4 +94,3 @@ export const logWorker = new Worker(
 logWorker.on('failed', (job, err) => {
   console.error(`Job ${job?.id} failed:`, err.message);
 });
-
