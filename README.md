@@ -1,5 +1,8 @@
 # TraceFlow — AI-Powered API Observability & Incident Response Platform
 
+- **Live War Room Dashboard (Vercel):** https://traceflow-ai-powered-api-observabil.vercel.app
+- **Live Backend API (Render):** https://traceflow-ai-powered-api-observability.onrender.com
+
 > **VERIFIED BENCHMARKS & TEST RESULTS (50 CONCURRENT CONNECTIONS, 10.18s LOAD TEST):**
 > - **1,100 / 1,100 REQUESTS HANDLED WITH 0% FAILURE RATE (100% `202 ACCEPTED`)**
 > - **108 REQ/SEC AVERAGE THROUGHPUT | 456.33 MS AVG LATENCY | 1,153.81 MS P99 LATENCY**

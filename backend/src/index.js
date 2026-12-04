@@ -27,6 +27,15 @@ app.use('/api/v1/ingest', ingestRoutes);
 app.use('/api/v1/incidents', incidentRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 
+app.get('/', (req, res) => {
+  res.json({
+    service: 'TraceFlow API',
+    status: 'running',
+    health: '/health',
+    endpoints: ['/api/v1/ingest', '/api/v1/incidents', '/api/v1/analytics/overview'],
+  });
+});
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'traceflow-backend' });
 });
