@@ -3,15 +3,17 @@ const traceflowMiddleware = require('../sdk');
 const { traceflowErrorHandler } = require('../sdk');
 
 const app = express();
-const PORT = 4000;
+const PORT = process.env.PORT || 4000;
 
 app.use(express.json());
 
 // Attach TraceFlow observability middleware
 app.use(
   traceflowMiddleware({
-    apiKey: 'tf_test123',
-    ingestUrl: 'http://localhost:5000/api/v1/ingest',
+    apiKey: process.env.TRACEFLOW_API_KEY || 'tf_test123',
+    ingestUrl:
+      process.env.TRACEFLOW_INGEST_URL ||
+      'https://traceflow-ai-powered-api-observability.onrender.com/api/v1/ingest',
   })
 );
 
